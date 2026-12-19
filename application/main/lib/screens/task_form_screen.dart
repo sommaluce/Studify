@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/study_task.dart';
@@ -15,6 +15,7 @@ class TaskFormScreen extends StatefulWidget {
 
 class _TaskFormScreenState extends State<TaskFormScreen> {
   static const _noSubjectValue = '__none__';
+  late String _type;
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
@@ -38,6 +39,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   void initState() {
     super.initState();
+    _type = widget.task?.category ?? 'Assignment';
     final task = widget.task;
     _titleController = TextEditingController(text: task?.title ?? '');
     _descriptionController = TextEditingController(
@@ -120,10 +122,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              const _FieldLabel('Task Title (Required)'),
+              const _FieldLabel('Task name'),
               const SizedBox(height: 7),
               TextFormField(
                 controller: _titleController,
+                maxLength: 100,
                 autofocus: !_isEditing,
                 textInputAction: TextInputAction.next,
                 decoration: _inputDecoration('Enter task title'),
@@ -132,9 +135,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                     : null,
               ),
               const SizedBox(height: 18),
-              const _FieldLabel('Subject/Course'),
+              const _FieldLabel('Subject'),
               const SizedBox(height: 7),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _subjectId ?? _noSubjectValue,
                 decoration: _inputDecoration('Select subject'),
                 items: [
@@ -150,16 +154,18 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   ),
                 ],
                 onChanged: (value) {
-                  setState(() =>
-                      _subjectId = value == _noSubjectValue ? null : value);
+                  setState(
+                    () => _subjectId = value == _noSubjectValue ? null : value,
+                  );
                 },
               ),
               const SizedBox(height: 18),
-              const _FieldLabel('Description (Optional)'),
+              const _FieldLabel('Notes'),
               const SizedBox(height: 7),
               TextFormField(
                 controller: _descriptionController,
-                minLines: 4,
+                maxLength: 1000,
+                minLines: 2,
                 maxLines: 6,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: _inputDecoration('Add notes or details'),
@@ -185,6 +191,27 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 ],
               ),
               const SizedBox(height: 20),
+              const _FieldLabel('Type'),
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final type in {
+                    'Assignment',
+                    'Exam',
+                    'Reading',
+                    'Project',
+                    'Revision',
+                    if (_type.isNotEmpty) _type,
+                  })
+                    ChoiceChip(
+                      label: Text(type),
+                      selected: type == _type,
+                      onSelected: (_) => setState(() => _type = type),
+                      showCheckmark: false,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
               const _FieldLabel('Priority'),
               const SizedBox(height: 8),
               _PrioritySelector(
@@ -276,22 +303,23 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       (widget.task ??
               StudyTask(title: _titleController.text, dueDateTime: dueDateTime))
           .copyWith(
-        title: _titleController.text.trim(),
-        subjectId: _subjectId,
-        clearSubject: _subjectId == null,
-        dueLabel: _formatDueLabel(dueDateTime),
-        category: widget.task?.category ?? 'Assignment',
-        priority: _priority,
-        dueDateTime: dueDateTime,
-        description: _descriptionController.text.trim(),
-        status: _status,
-        completed: _status == TaskStatus.done,
-      ),
+            title: _titleController.text.trim(),
+            subjectId: _subjectId,
+            clearSubject: _subjectId == null,
+            dueLabel: _formatDueLabel(dueDateTime),
+            category: _type,
+            priority: _priority,
+            dueDateTime: dueDateTime,
+            description: _descriptionController.text.trim(),
+            status: _status,
+            completed: _status == TaskStatus.done,
+          ),
     );
   }
 
   bool get _hasUnsavedChanges {
-    return _titleController.text != _initialTitle ||
+    return _type != (widget.task?.category ?? "Assignment") ||
+        _titleController.text != _initialTitle ||
         _descriptionController.text != _initialDescription ||
         _subjectId != _initialSubjectId ||
         !DateUtils.isSameDay(_dueDate, _initialDueDate) ||
@@ -324,7 +352,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFF5A65),
+              backgroundColor: const Color(0xFFD84C44),
             ),
             child: const Text('Discard'),
           ),
@@ -349,8 +377,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final dayLabel = DateUtils.isSameDay(date, today)
         ? 'Today'
         : DateUtils.isSameDay(date, today.add(const Duration(days: 1)))
-            ? 'Tomorrow'
-            : _formatDate(date);
+        ? 'Tomorrow'
+        : _formatDate(date);
     return '$dayLabel, ${TimeOfDay.fromDateTime(due).format(context)}';
   }
 }
@@ -416,9 +444,9 @@ class _PrioritySelector extends StatelessWidget {
     return Row(
       children: TaskPriority.values.map((priority) {
         final color = switch (priority) {
-          TaskPriority.low => const Color(0xFF45B98C),
-          TaskPriority.medium => const Color(0xFFFFB648),
-          TaskPriority.high => const Color(0xFFFF5A65),
+          TaskPriority.low => const Color(0xFF29866F),
+          TaskPriority.medium => const Color(0xFFBF781D),
+          TaskPriority.high => const Color(0xFFD84C44),
         };
         return Expanded(
           child: _ChoiceButton(
@@ -453,7 +481,7 @@ class _StatusSelector extends StatelessWidget {
               child: _ChoiceButton(
                 label: labels[status]!,
                 selected: status == selected,
-                color: const Color(0xFF5B5CE2),
+                color: const Color(0xFF268069),
                 onTap: () => onSelected(status),
               ),
             ),

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../models/subject.dart';
 import '../providers/subject_provider.dart';
 
@@ -88,8 +89,10 @@ class SettingsScreen extends StatelessWidget {
               _SettingsCard(
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  leading:
-                      Icon(Icons.info_outline_rounded, color: colors.primary),
+                  leading: Icon(
+                    Icons.info_outline_rounded,
+                    color: colors.primary,
+                  ),
                   title: const Text(
                     'App Version',
                     style: TextStyle(fontWeight: FontWeight.w700),
@@ -164,7 +167,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
   }
 
   Color _courseColor(int index) {
-    const colors = [Color(0xFF5B5CE2), Color(0xFFFFB648), Color(0xFF45B98C)];
+    const colors = [Color(0xFF268069), Color(0xFFBF781D), Color(0xFF29866F)];
     return colors[index % colors.length];
   }
 
@@ -184,7 +187,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFF5A65),
+              backgroundColor: const Color(0xFFD84C44),
             ),
             child: const Text('Delete'),
           ),
@@ -195,17 +198,17 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
       final provider = context.read<SubjectProvider>();
       final success = await provider.deleteSubject(subject.id);
       if (!success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content:
-                Text(provider.errorMessage ?? 'Could not delete subject.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(provider.errorMessage ?? 'Could not delete subject.'),
+          ),
+        );
       }
     }
   }
 
   Future<void> _showCourseDialog({Subject? subject}) async {
-    final controller = TextEditingController(
-      text: subject?.name ?? '',
-    );
+    final controller = TextEditingController(text: subject?.name ?? '');
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -240,11 +243,15 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
     final success = subject == null
         ? await provider.addSubject(
             name: value,
-            colorValue: _courseColor(provider.subjects.length).toARGB32())
+            colorValue: _courseColor(provider.subjects.length).toARGB32(),
+          )
         : await provider.updateSubject(subject.copyWith(name: value));
     if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(provider.errorMessage ?? 'Could not save subject.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage ?? 'Could not save subject.'),
+        ),
+      );
     }
   }
 }

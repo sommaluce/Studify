@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/study_task.dart';
 import '../widgets/task_card.dart';
@@ -66,7 +66,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           sliver: SliverList.list(
             children: [
               Text(
-                'Studify',
+                'Calendar',
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w900,
@@ -76,11 +76,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Hello, student! (9:41 AM)',
+                MaterialLocalizations.of(context).formatFullDate(_selectedDate),
                 style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: 14),
               _buildMonthSelector(),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.today_outlined),
+                  label: const Text('Jump to today'),
+                  onPressed: () => setState(() {
+                    _selectedDate = DateUtils.dateOnly(DateTime.now());
+                    _visibleMonth = DateTime(
+                      _selectedDate.year,
+                      _selectedDate.month,
+                    );
+                  }),
+                ),
+              ),
               const SizedBox(height: 8),
               const _WeekdayHeader(),
               const SizedBox(height: 4),
@@ -116,8 +130,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 final task = selectedTasks[index];
                 return TaskCard(
                   task: task,
-                  color: _priorityColor(task.priority),
-                  priorityName: _priorityName(task.priority),
                   onChanged: (value) =>
                       widget.onTaskChanged(task, value ?? false),
                   onEdit: () => widget.onEditTask(task),
@@ -177,15 +189,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
       );
     });
   }
-
-  Color _priorityColor(TaskPriority priority) => switch (priority) {
-        TaskPriority.high => const Color(0xFFFF5A65),
-        TaskPriority.medium => const Color(0xFFFFB648),
-        TaskPriority.low => const Color(0xFF45B98C),
-      };
-
-  String _priorityName(TaskPriority priority) =>
-      '${priority.name[0].toUpperCase()}${priority.name.substring(1)}';
 }
 
 class _WeekdayHeader extends StatelessWidget {
@@ -342,7 +345,7 @@ class _NoTasksDue extends StatelessWidget {
             'No tasks due on this day',
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: Color(0xFF77778B),
+              color: Color(0xFF74827C),
             ),
           ),
         ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/study_task.dart';
@@ -6,141 +6,115 @@ import '../providers/subject_provider.dart';
 
 class TaskCard extends StatelessWidget {
   const TaskCard({
-    required this.task,
-    required this.color,
-    required this.priorityName,
-    required this.onChanged,
-    this.onEdit,
-    this.onDelete,
-    this.onTap,
     super.key,
+    required this.task,
+    required this.onChanged,
+    required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
   });
-
   final StudyTask task;
-  final Color color;
-  final String priorityName;
   final ValueChanged<bool?> onChanged;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
-  final VoidCallback? onTap;
-
+  final VoidCallback onTap, onEdit, onDelete;
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final subjectName =
-        context.watch<SubjectProvider>().findById(task.subjectId)?.name ??
-            'None';
+    final c = Theme.of(context).colorScheme;
+    final subject = context.watch<SubjectProvider>().findById(task.subjectId);
+    final now = DateTime.now(), due = task.dueDate;
+    final overdue = !task.completed && due.isBefore(now);
+    final date = DateUtils.isSameDay(now, due)
+        ? 'Today'
+        : MaterialLocalizations.of(context).formatMediumDate(due);
+    final priority = [
+      c.error,
+      c.brightness == Brightness.dark ? Colors.amber : const Color(0xff995400),
+      c.primary,
+    ][task.priority.index];
+    final info = [
+      if (subject != null) subject.name,
+      if (task.category.isNotEmpty) task.category,
+      if (task.status == TaskStatus.inProgress) 'In progress',
+    ];
     return Material(
-      color: colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(18),
+      color: c.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: c.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: InkWell(
         onTap: onTap,
-        splashFactory: InkRipple.splashFactory,
-        splashColor:
-            Theme.of(context).colorScheme.primary.withValues(alpha: .08),
-        highlightColor:
-            Theme.of(context).colorScheme.primary.withValues(alpha: .04),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.outlineVariant),
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                Checkbox(
-                  value: task.completed,
-                  onChanged: onChanged,
-                  activeColor: const Color(0xFF5B5CE2),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 15, 4, 15),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          children: [
+            Checkbox(
+              semanticLabel: 'Complete ${task.title}',
+              value: task.completed,
+              onChanged: onChanged,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task.title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        decoration: task.completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    if (info.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          info.join('  ·  '),
+                          style: TextStyle(
+                            color: c.onSurfaceVariant,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 5,
                       children: [
                         Text(
-                          task.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            decoration: task.completed
-                                ? TextDecoration.lineThrough
-                                : null,
-                            color: task.completed
-                                ? colors.onSurfaceVariant
-                                : colors.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '$subjectName  \u2022  ${task.category}',
+                          '$date  ${TimeOfDay.fromDateTime(due).format(context)}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: colors.onSurfaceVariant,
+                            color: overdue ? c.error : c.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.schedule_rounded,
-                              size: 15,
-                              color: colors.onSurfaceVariant,
+                        if (!task.completed)
+                          Text(
+                            '⚑ ${task.priority.name}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: priority,
+                              fontWeight: FontWeight.w700,
                             ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                task.due,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: color.withValues(alpha: .11),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                priorityName,
-                                style: TextStyle(
-                                  color: color,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
                       ],
                     ),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'edit') onEdit?.call();
-                    if (value == 'delete') onDelete?.call();
-                  },
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit task')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete task')),
                   ],
                 ),
-                Container(width: 6, color: color),
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Task options',
+              onSelected: (s) => s == 'edit' ? onEdit() : onDelete(),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('Edit')),
+                PopupMenuItem(value: 'delete', child: Text('Delete')),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

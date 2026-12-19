@@ -1,15 +1,16 @@
 name: main
-description: "A new Flutter project."
+description: "An offline study planner for deadlines and focus sessions."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+2
 
 environment:
-  sdk: ^3.5.3
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  material_ui: ^1.11.1
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   provider: ^6.1.2

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import 'providers/subject_provider.dart';
 import 'providers/task_provider.dart';
 import 'providers/theme_provider.dart';
@@ -24,13 +25,18 @@ Future<void> main() async {
   await Future.wait([
     taskProvider.loadTasks(),
     subjectProvider.loadSubjects(),
-    themeProvider.load()
+    themeProvider.load(),
   ]);
-  runApp(MultiProvider(providers: [
-    ChangeNotifierProvider.value(value: taskProvider),
-    ChangeNotifierProvider.value(value: subjectProvider),
-    ChangeNotifierProvider.value(value: themeProvider),
-  ], child: const StudifyApp()));
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: taskProvider),
+        ChangeNotifierProvider.value(value: subjectProvider),
+        ChangeNotifierProvider.value(value: themeProvider),
+      ],
+      child: const StudifyApp(),
+    ),
+  );
 }
 
 class StudifyApp extends StatelessWidget {
@@ -46,51 +52,56 @@ class StudifyApp extends StatelessWidget {
       themeMode: theme.themeMode,
       themeAnimationDuration: const Duration(milliseconds: 350),
       home: DashboardScreen(
-          darkMode: theme.isDark, onDarkModeChanged: theme.setDarkMode),
+        darkMode: theme.isDark,
+        onDarkModeChanged: theme.setDarkMode,
+      ),
     );
   }
 
-  ThemeData _theme(Brightness brightness) => ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: brightness == Brightness.light
-                ? const Color(0xFF5B5CE2)
-                : const Color(0xFF8B8CFF),
-            brightness: brightness),
-        scaffoldBackgroundColor: brightness == Brightness.light
-            ? const Color(0xFFF7F7FC)
-            : const Color(0xFF15151F),
-        fontFamily: 'Arial',
-        useMaterial3: true,
-        splashFactory: NoSplash.splashFactory,
-        pageTransitionsTheme: const PageTransitionsTheme(builders: {
-          TargetPlatform.android: _SmoothPageTransitionsBuilder(),
-          TargetPlatform.iOS: _SmoothPageTransitionsBuilder(),
-          TargetPlatform.windows: _SmoothPageTransitionsBuilder(),
-          TargetPlatform.macOS: _SmoothPageTransitionsBuilder(),
-          TargetPlatform.linux: _SmoothPageTransitionsBuilder(),
-        }),
-      );
-}
-
-class _SmoothPageTransitionsBuilder extends PageTransitionsBuilder {
-  const _SmoothPageTransitionsBuilder();
-  @override
-  Widget buildTransitions<T>(
-      PageRoute<T> route,
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child) {
-    final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic);
-    return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-            position:
-                Tween<Offset>(begin: const Offset(.025, .015), end: Offset.zero)
-                    .animate(curved),
-            child: child));
+  ThemeData _theme(Brightness brightness) {
+    final night = brightness == Brightness.dark;
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xff16634d),
+          brightness: brightness,
+        ).copyWith(
+          primary: night ? const Color(0xffbdee89) : const Color(0xff125442),
+          onPrimary: night ? const Color(0xff102a22) : Colors.white,
+          surface: night ? const Color(0xff101c1a) : const Color(0xfff7f8f3),
+          surfaceContainerLow: night ? const Color(0xff192926) : Colors.white,
+          outlineVariant: night
+              ? const Color(0xff354844)
+              : const Color(0xffdce3dc),
+        );
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        centerTitle: false,
+        elevation: 0,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        height: 72,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLow,
+        border: OutlineInputBorder(
+          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 2,
+      ),
+    );
   }
 }

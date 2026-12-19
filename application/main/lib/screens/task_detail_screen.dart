@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/study_task.dart';
@@ -17,7 +17,7 @@ class TaskDetailScreen extends StatefulWidget {
   final Future<StudyTask?> Function(StudyTask task) onEdit;
   final ValueChanged<StudyTask> onDelete;
   final Future<StudyTask?> Function(StudyTask task, bool completed)
-      onCompletedChanged;
+  onCompletedChanged;
 
   @override
   State<TaskDetailScreen> createState() => _TaskDetailScreenState();
@@ -33,12 +33,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   }
 
   Color get _priorityColor => switch (_task.priority) {
-        TaskPriority.high => const Color(0xFFFF5A65),
-        TaskPriority.medium => const Color(0xFFFFB648),
-        TaskPriority.low => const Color(0xFF45B98C),
-      };
+    TaskPriority.high => const Color(0xFFD84C44),
+    TaskPriority.medium => const Color(0xFFBF781D),
+    TaskPriority.low => const Color(0xFF29866F),
+  };
 
-  String get _priorityLabel => '${_task.priority.name[0].toUpperCase()}'
+  String get _priorityLabel =>
+      '${_task.priority.name[0].toUpperCase()}'
       '${_task.priority.name.substring(1)} priority';
 
   @override
@@ -46,7 +47,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final colors = Theme.of(context).colorScheme;
     final subjectName =
         context.watch<SubjectProvider>().findById(_task.subjectId)?.name ??
-            'None';
+        'None';
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
@@ -94,8 +95,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       color: _task.completed
                           ? colors.onSurfaceVariant
                           : colors.onSurface,
-                      decoration:
-                          _task.completed ? TextDecoration.lineThrough : null,
+                      decoration: _task.completed
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -105,12 +107,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     children: [
                       _Badge(
                         label: subjectName,
-                        color: const Color(0xFF5B5CE2),
+                        color: const Color(0xFF268069),
                       ),
+                      if (_task.category.isNotEmpty)
+                        _Badge(label: _task.category, color: colors.primary),
                       _Badge(label: _priorityLabel, color: _priorityColor),
                       _Badge(
                         label: _statusLabel(_task.status),
-                        color: const Color(0xFF77778B),
+                        color: const Color(0xFF74827C),
                       ),
                     ],
                   ),
@@ -155,8 +159,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               onPressed: _toggleCompleted,
               style: FilledButton.styleFrom(
                 backgroundColor: _task.completed
-                    ? const Color(0xFF45B98C)
-                    : const Color(0xFF5B5CE2),
+                    ? const Color(0xFF29866F)
+                    : const Color(0xFF268069),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               icon: Icon(
@@ -198,7 +202,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFF5A65),
+              backgroundColor: const Color(0xFFD84C44),
             ),
             child: const Text('Delete'),
           ),
@@ -241,10 +245,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   }
 
   String _statusLabel(TaskStatus status) => switch (status) {
-        TaskStatus.toDo => 'Not started',
-        TaskStatus.inProgress => 'In progress',
-        TaskStatus.done => 'Done',
-      };
+    TaskStatus.toDo => 'Not started',
+    TaskStatus.inProgress => 'In progress',
+    TaskStatus.done => 'Done',
+  };
 }
 
 class _Badge extends StatelessWidget {
@@ -284,14 +288,14 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF77778B)),
+        Icon(icon, size: 18, color: const Color(0xFF74827C)),
         const SizedBox(width: 7),
         Text(
           label,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF77778B),
+            color: Color(0xFF74827C),
           ),
         ),
       ],
