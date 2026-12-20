@@ -71,9 +71,7 @@ class SettingsScreen extends StatelessWidget {
                     'Manage Subjects & Course Tags',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  subtitle: const Text(
-                    'Add, edit, or delete subject codes and colors.',
-                  ),
+                  subtitle: const Text('Add, rename, or delete subjects.'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.push<void>(
                     context,
@@ -136,8 +134,12 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
         itemBuilder: (context, index) => Card(
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: _courseColor(index).withValues(alpha: .15),
-              child: Icon(Icons.book_rounded, color: _courseColor(index)),
+              backgroundColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: .15),
+              child: Icon(
+                Icons.book_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             title: Text(
               subjects[index].name,
@@ -166,11 +168,6 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
     );
   }
 
-  Color _courseColor(int index) {
-    const colors = [Color(0xFF268069), Color(0xFFBF781D), Color(0xFF29866F)];
-    return colors[index % colors.length];
-  }
-
   Future<void> _confirmDeleteCourse(Subject subject) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -187,7 +184,8 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFD84C44),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: const Text('Delete'),
           ),
@@ -243,7 +241,7 @@ class _CourseManagementScreenState extends State<CourseManagementScreen> {
     final success = subject == null
         ? await provider.addSubject(
             name: value,
-            colorValue: _courseColor(provider.subjects.length).toARGB32(),
+            colorValue: Colors.grey.toARGB32(),
           )
         : await provider.updateSubject(subject.copyWith(name: value));
     if (!success && mounted) {

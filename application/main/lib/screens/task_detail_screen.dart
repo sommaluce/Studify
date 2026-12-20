@@ -32,12 +32,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _task = widget.task;
   }
 
-  Color get _priorityColor => switch (_task.priority) {
-    TaskPriority.high => const Color(0xFFD84C44),
-    TaskPriority.medium => const Color(0xFFBF781D),
-    TaskPriority.low => const Color(0xFF29866F),
-  };
-
   String get _priorityLabel =>
       '${_task.priority.name[0].toUpperCase()}'
       '${_task.priority.name.substring(1)} priority';
@@ -105,16 +99,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _Badge(
-                        label: subjectName,
-                        color: const Color(0xFF268069),
-                      ),
+                      _Badge(label: subjectName, color: colors.primary),
                       if (_task.category.isNotEmpty)
                         _Badge(label: _task.category, color: colors.primary),
-                      _Badge(label: _priorityLabel, color: _priorityColor),
+                      _Badge(label: _priorityLabel, color: colors.primary),
                       _Badge(
                         label: _statusLabel(_task.status),
-                        color: const Color(0xFF74827C),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -158,9 +149,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             FilledButton.icon(
               onPressed: _toggleCompleted,
               style: FilledButton.styleFrom(
-                backgroundColor: _task.completed
-                    ? const Color(0xFF29866F)
-                    : const Color(0xFF268069),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               icon: Icon(
@@ -202,7 +190,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFD84C44),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: const Text('Delete'),
           ),
@@ -288,14 +277,18 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF74827C)),
+        Icon(
+          icon,
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: 7),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF74827C),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

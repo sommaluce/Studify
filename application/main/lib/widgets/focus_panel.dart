@@ -65,14 +65,16 @@ class _FocusPanelState extends State<FocusPanel> {
 
   @override
   Widget build(BuildContext context) {
-    const lime = Color(0xffd0f991), pine = Color(0xff103e33);
+    final panel = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xff141414)
+        : Colors.black;
     final fresh = !running && remaining == minutes * 60;
     final time =
         '${(remaining ~/ 60).toString().padLeft(2, "0")}:${(remaining % 60).toString().padLeft(2, "0")}';
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: ColoredBox(
-        color: pine,
+        color: panel,
         child: CustomPaint(
           painter: _Dial(remaining / (60 * minutes)),
           child: Padding(
@@ -82,13 +84,17 @@ class _FocusPanelState extends State<FocusPanel> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.graphic_eq_rounded, color: lime, size: 18),
+                    const Icon(
+                      Icons.graphic_eq_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
                         'FOCUS',
                         style: TextStyle(
-                          color: lime,
+                          color: Colors.white,
                           fontSize: 12,
                           letterSpacing: 2,
                           fontWeight: FontWeight.w800,
@@ -145,8 +151,8 @@ class _FocusPanelState extends State<FocusPanel> {
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: lime,
-                    foregroundColor: pine,
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black,
                   ),
                   onPressed: toggle,
                   icon: Icon(
@@ -182,8 +188,8 @@ class _Dial extends CustomPainter {
     for (int i = 0; i < 96; i++) {
       pen
         ..color = i < 96 * fraction
-            ? const Color(0xff80bc91)
-            : const Color(0xff396556)
+            ? const Color(0xffaaaaaa)
+            : const Color(0xff414141)
         ..strokeWidth = i % 8 == 0 ? 3 : 1.3;
       canvas.drawLine(
         Offset(radius * .7, 0),
@@ -194,7 +200,7 @@ class _Dial extends CustomPainter {
     }
     pen
       ..style = PaintingStyle.stroke
-      ..color = const Color(0xff51806a)
+      ..color = const Color(0xff777777)
       ..strokeWidth = 1;
     for (int i = 1; i < 6; i++) {
       canvas.drawCircle(Offset.zero, radius * i * .11, pen);
@@ -203,7 +209,7 @@ class _Dial extends CustomPainter {
     canvas.drawCircle(
       Offset(math.cos(a), math.sin(a)) * radius * .61,
       5,
-      Paint()..color = const Color(0xffd0f991),
+      Paint()..color = Colors.white,
     );
   }
 

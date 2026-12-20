@@ -60,19 +60,23 @@ class StudifyApp extends StatelessWidget {
 
   ThemeData _theme(Brightness brightness) {
     final night = brightness == Brightness.dark;
-    final scheme =
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xff16634d),
-          brightness: brightness,
-        ).copyWith(
-          primary: night ? const Color(0xffbdee89) : const Color(0xff125442),
-          onPrimary: night ? const Color(0xff102a22) : Colors.white,
-          surface: night ? const Color(0xff101c1a) : const Color(0xfff7f8f3),
-          surfaceContainerLow: night ? const Color(0xff192926) : Colors.white,
-          outlineVariant: night
-              ? const Color(0xff354844)
-              : const Color(0xffdce3dc),
-        );
+    final ink = night ? Colors.white : Colors.black;
+    final paper = night ? Colors.black : Colors.white;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: Colors.black,
+      dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
+      brightness: brightness,
+      primary: ink,
+      onPrimary: paper,
+      surface: night ? Colors.black : const Color(0xfff6f6f6),
+      onSurface: ink,
+      surfaceContainerLow: night ? const Color(0xff141414) : Colors.white,
+      outlineVariant: night ? const Color(0xff393939) : const Color(0xffdddddd),
+      error: ink,
+      onError: paper,
+      errorContainer: ink,
+      onErrorContainer: paper,
+    );
     return ThemeData(
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,

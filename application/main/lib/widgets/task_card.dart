@@ -25,11 +25,6 @@ class TaskCard extends StatelessWidget {
     final date = DateUtils.isSameDay(now, due)
         ? 'Today'
         : MaterialLocalizations.of(context).formatMediumDate(due);
-    final priority = [
-      c.error,
-      c.brightness == Brightness.dark ? Colors.amber : const Color(0xff995400),
-      c.primary,
-    ][task.priority.index];
     final info = [
       if (subject != null) subject.name,
       if (task.category.isNotEmpty) task.category,
@@ -84,7 +79,7 @@ class TaskCard extends StatelessWidget {
                       runSpacing: 5,
                       children: [
                         Text(
-                          '$date  ${TimeOfDay.fromDateTime(due).format(context)}',
+                          '${overdue ? 'Overdue · ' : ''}$date  ${TimeOfDay.fromDateTime(due).format(context)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: overdue ? c.error : c.onSurfaceVariant,
@@ -96,7 +91,9 @@ class TaskCard extends StatelessWidget {
                             '⚑ ${task.priority.name}',
                             style: TextStyle(
                               fontSize: 12,
-                              color: priority,
+                              color: task.priority == TaskPriority.high
+                                  ? c.onSurface
+                                  : c.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

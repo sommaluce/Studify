@@ -2,7 +2,12 @@
 
 A study planner for keeping deadlines and focus sessions in one place. Tasks, subjects and appearance preferences stay on the device.
 
-![Studify desktop agenda with example deadlines, a 25-minute focus timer and daily progress](docs/agenda.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/agenda-dark.png">
+  <img src="docs/agenda.png" alt="Studify desktop agenda with example deadlines, a 25-minute focus timer and daily progress">
+</picture>
+
+[Dark preview](docs/agenda-dark.png) · [Light preview](docs/agenda.png)
 
 ## Plan a study day
 

@@ -331,21 +331,21 @@ class _NoTasksDue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 110),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
       child: Column(
         children: [
           Icon(
             Icons.event_available_rounded,
             size: 44,
-            color: Color(0xFFB5B5C7),
+            color: Theme.of(context).colorScheme.outline,
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Text(
             'No tasks due on this day',
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: Color(0xFF74827C),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

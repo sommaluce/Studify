@@ -352,7 +352,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFD84C44),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: const Text('Discard'),
           ),
@@ -443,16 +444,11 @@ class _PrioritySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: TaskPriority.values.map((priority) {
-        final color = switch (priority) {
-          TaskPriority.low => const Color(0xFF29866F),
-          TaskPriority.medium => const Color(0xFFBF781D),
-          TaskPriority.high => const Color(0xFFD84C44),
-        };
         return Expanded(
           child: _ChoiceButton(
             label: _capitalized(priority.name),
             selected: priority == selected,
-            color: color,
+            color: Theme.of(context).colorScheme.primary,
             onTap: () => onSelected(priority),
           ),
         );
@@ -481,7 +477,7 @@ class _StatusSelector extends StatelessWidget {
               child: _ChoiceButton(
                 label: labels[status]!,
                 selected: status == selected,
-                color: const Color(0xFF268069),
+                color: Theme.of(context).colorScheme.primary,
                 onTap: () => onSelected(status),
               ),
             ),
